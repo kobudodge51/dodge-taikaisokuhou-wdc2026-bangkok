@@ -159,10 +159,21 @@ function seedCard(C,k){var ok=C.seedOK[k],list=ok?Object.keys(C.seed[k]).sort(fu
 function bm(C,id){var m=MID[id];if(!m)return '';var v=sc(m.id),w=winH(v),h=C.team(m,'h'),a=C.team(m,'a');
   function r(n,f,val,win){return '<div class="br'+(win===true?' w':win===false?' l':'')+(n&&n===pick?' me':'')+'">'+(n?'<span class="bt">'+fl(n)+'<b>'+esc(jn(n))+'</b></span>':'<span class="bt ph">'+esc(feeder(f))+'</span>')+'<i>'+(val==null?'':val)+'</i></div>'}
   return '<div class="bm'+(medal(m)?' md-'+medal(m):'')+'"><div class="bh">'+DAYLB[m.d].slice(0,5)+' '+m.t+' ｜ C'+m.c+'<span>'+m.id.replace(/^..-/,'')+'</span></div>'+r(h,m.h,v?v.a:null,v?w:undefined)+r(a,m.a,v?v.b:null,v&&w!==null?!w:undefined)+'</div>'}
+/* ---------- トーナメント表（線つき） ---------- */
+function seedOf(C,k,n){var r=null,sd=null;for(var p in C.pool[k])C.pool[k][p].rows.forEach(function(x){if(x.n===n)r=x});for(var s in C.seed[k])if(C.seed[k][s]===n)sd=s;return r?(r.pool+'組'+r.rank+'位'+(sd?'・シード'+sd:'')):''}
+function tm(C,id,full){var m=MID[id];if(!m)return '';var v=sc(m.id),w=winH(v),h=C.team(m,'h'),a=C.team(m,'a');
+  function r(n,f,val,win){return '<div class="tr'+(win===true?' w':win===false?' l':'')+(n&&n===pick?' me':'')+'">'+(n?'<span class="tt2">'+fl(n)+'<span class="tx"><b>'+esc(jn(n))+'</b>'+(full?'<small>'+seedOf(C,m.dv,n)+'</small>':'')+'</span></span>':'<span class="tt2 ph"><span class="tx"><b>'+esc(feeder(f))+'</b></span></span>')+'<i>'+(val==null?'':val)+'</i></div>'}
+  return '<div class="tbx'+(medal(m)?' md-'+medal(m):'')+(full?' full':'')+'"><div class="th">'+DSHORT[m.d]+' '+m.t+'・C'+m.c+'</div>'+r(h,m.h,v?v.a:null,v?w:undefined)+r(a,m.a,v?v.b:null,v&&w!==null?!w:undefined)+'</div>'}
+function tree(C,k){var X=k+'-',h='<div class="tree"><div class="thd">ベスト16</div><div class="thd">準々決勝</div><div class="thd">準決勝</div><div class="thd">決勝</div>';
+  for(var i=1;i<=8;i++)h+='<div class="tc r1" style="grid-column:1;grid-row:'+(2*i)+' / span 2">'+tm(C,X+'R16-'+i,1)+'</div>';
+  for(i=1;i<=4;i++)h+='<div class="tc r2 j" style="grid-column:2;grid-row:'+(4*i-2)+' / span 4">'+tm(C,X+'Q01-'+i)+'</div>';
+  for(i=1;i<=2;i++)h+='<div class="tc r3 j" style="grid-column:3;grid-row:'+(8*i-6)+' / span 8">'+tm(C,X+'S01-'+i)+'</div>';
+  h+='<div class="tc r4 j" style="grid-column:4;grid-row:2 / span 16">'+tm(C,X+'P01')+'</div>';
+  return h+'</div>'}
 function viewTour(C){var k=dv;var h='<div class="card"><h2>決勝トーナメント</h2>'+divSeg('dv',k)+'<p class="note">シード順位1〜16位がメダルを争います。負けたチームも順位決定戦で最終順位まで戦います。'+(C.seedOK[k]?'':'<br><b>予選プールが終わるまで、対戦する国は「総合○位」で表示しています。</b>')+'</p></div>';
   var X=k+'-';
   function col(t,ids){return '<div class="bc"><h4>'+t+'</h4><div class="bcm">'+ids.map(function(i){return bm(C,X+i)}).join('')+'</div></div>'}
-  h+='<div class="card"><h2>🏆 1〜4位（メダル）</h2><div class="bk">'+col('ベスト16',['R16-1','R16-2','R16-3','R16-4','R16-5','R16-6','R16-7','R16-8'])+col('準々決勝',['Q01-1','Q01-2','Q01-3','Q01-4'])+col('準決勝',['S01-1','S01-2'])+'<div class="bc fin"><h4>決勝</h4><div class="bcm"><div>'+bm(C,X+'P01')+'</div><div><h5>3位決定戦</h5>'+bm(C,X+'P03')+'</div></div></div></div></div>';
+  h+='<div class="card"><h2>🏆 1〜4位（メダル）</h2><p class="note">国名の下は「予選の組と順位・シード順位」。勝った国は金色で、次の試合へ線がつながります。</p>'+tree(C,k)+'<div class="bz"><h4>3位決定戦（銅メダル）</h4>'+tm(C,X+'P03',1)+'</div></div>';
   var groups={};MS.forEach(function(m){if(m.dv!==k||m.pool||!m.pl)return;var b=m.pl[1];if(/^(R16|Q01|S01|P01|P03)/.test(m.id.slice(3)))return;
     var key=b==='1–16'?(/Q09|S09|P09|P11|S13|P13|P15/.test(m.id)?'9–16':'5–8'):b;(groups[key]=groups[key]||[]).push(m)});
   Object.keys(groups).sort(function(a,b){return parseInt(a)-parseInt(b)}).forEach(function(g){var ms=groups[g];var G=C.grp[k+'|'+g];

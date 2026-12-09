@@ -328,3 +328,45 @@ table.st col.c-rk{width:20px}table.st col.c-n{width:18px}table.st col.c-s{width:
 table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15px;line-height:1.1}
 @media (max-width:700px){.bk{grid-template-columns:1fr;overflow:visible}.bc h4{text-align:left;font-size:14px;margin-top:6px}.bc .bcm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bc.fin .bcm{grid-template-columns:1fr 1fr}.bk+.note{display:none}}
 @media (max-width:380px){.bc .bcm,.bc.fin .bcm{grid-template-columns:1fr}}
+
+/* トーナメント表（線つき） */
+.tree{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;grid-template-rows:auto repeat(16,minmax(34px,auto));column-gap:14px;margin:6px 0 4px}
+.thd{grid-row:1;font-size:11px;font-weight:800;color:var(--gold);text-align:center;padding-bottom:6px}
+.tc{position:relative;display:flex;align-items:center;min-width:0}
+.tc>.tbx{width:100%}
+.tc.r1{padding:3px 0}
+.tc.j::before{content:"";position:absolute;left:-14px;width:7px;top:25%;bottom:25%;border:2px solid var(--line2);border-left:0;border-radius:0 4px 4px 0}
+.tc.j::after{content:"";position:absolute;left:-7px;width:7px;top:50%;border-top:2px solid var(--line2)}
+.tc.r1::after,.tc.r2>.tbx::after,.tc.r3>.tbx::after{content:""}
+.tbx{background:var(--card2);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px;min-width:0}
+.tbx.md-gold{border-color:var(--gold);box-shadow:0 0 16px rgba(232,181,74,.3)}
+.tbx.md-bronze{border-color:#CD7F32}
+.th{font-size:9.5px;color:var(--sub);padding:2px 5px;background:rgba(255,255,255,.04);white-space:nowrap;overflow:hidden}
+.tr{display:flex;align-items:center;gap:3px;padding:3px 5px;min-width:0}
+.tr+.tr{border-top:1px solid var(--line)}
+.tt2{flex:1;display:flex;align-items:center;gap:4px;min-width:0}
+.tt2 .fl{width:18px;height:13px}
+.tx{display:grid;min-width:0;line-height:1.15}
+.tx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.tx small{font-size:9.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt2.ph b{font-weight:500;color:var(--sub);font-size:10.5px}
+.tr i{font-style:normal;font-family:Oswald,sans-serif;font-size:14px;min-width:14px;text-align:right}
+.tr.w{background:linear-gradient(90deg,rgba(232,181,74,.22),transparent)}
+.tr.w b,.tr.w i{color:var(--gold)}
+.tr.l{opacity:.5}
+.tr.me b{color:var(--gold)}
+.bz{max-width:340px;margin:14px auto 0}
+.bz h4{margin:0 0 6px;font-size:12px;color:#D9944F;text-align:center}
+:root{--line2:rgba(232,181,74,.55)}
+@media (max-width:620px){
+  .tree{column-gap:9px;grid-template-columns:2.25fr 1fr 1fr 1fr}
+  .tc.j::before{left:-9px;width:5px}.tc.j::after{left:-4px;width:4px}
+  .tc.r2 .th,.tc.r3 .th,.tc.r4 .th{font-size:8px;padding:2px 3px}
+  .tc.r2 .tr,.tc.r3 .tr,.tc.r4 .tr{padding:3px 3px;gap:2px}
+  .tc.r2 .tt2,.tc.r3 .tt2,.tc.r4 .tt2{flex-direction:column;align-items:flex-start;gap:1px}
+  .tc.r2 .tx b,.tc.r3 .tx b,.tc.r4 .tx b{font-size:9.5px}
+  .tc.r2 .tr i,.tc.r3 .tr i,.tc.r4 .tr i{font-size:12px;min-width:10px}
+  .tx b{font-size:11px}.tx small{font-size:8.5px}
+  .tt2.ph b{font-size:9px;white-space:normal}
+}
+@media (max-width:620px){.tc.r2 .tx b,.tc.r3 .tx b,.tc.r4 .tx b{white-space:normal;word-break:break-all;text-overflow:clip;line-height:1.1}}
