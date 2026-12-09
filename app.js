@@ -10,7 +10,7 @@ var HALL1=[1,2,13],HALL2=[[11,12,0,6,7],[9,10,0,4,5],[0,8,0,0,3]];
 function ctype(c){return c<=2?'ハイブリッド':c<=7?'フォーム':'クロス'}
 var WIN=3,DRAW=1;            // 予選プールの勝点（勝ち3・引き分け1・負け0）
 var MAXN=99;
-var MS=window.M.map(function(x){var pool=x[5].length===1;return {id:x[0],d:x[1],t:x[2],c:x[3],dv:x[4],st:x[5],pool:pool,h:x[6],a:x[7],pl:window.PL[x[0]]||null}});
+var FX=window.FIX||{};var MS=window.M.map(function(x){var pool=x[5].length===1,f=FX[x[0]];if(f){x=x.slice();x[1]=f[0];x[2]=f[1];x[3]=f[2]}return {id:x[0],d:x[1],t:x[2],c:x[3],dv:x[4],st:x[5],pool:pool,h:x[6],a:x[7],pl:window.PL[x[0]]||null}});
 var MID={};MS.forEach(function(m){MID[m.id]=m});
 MS.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:x.t<y.t?-1:x.t>y.t?1:x.c-y.c});
 var TEAMS=window.TEAMS,POOLS=window.POOLS;
@@ -75,6 +75,7 @@ function compute(){
     all.sort(function(x,y){return (x.rank-y.rank)||(rt(y,'pts')-rt(x,'pts'))||(rt(y,'df')-rt(x,'df'))||(rt(y,'sf')-rt(x,'sf'))||x.pool.localeCompare(y.pool)});
     var dr=state.draw[k]||null;C.seed[k]={};C.prov[k]=all.map(function(r){return r.n});
     if(dr&&Object.keys(dr).length){for(var s in dr)C.seed[k][s]=dr[s];C.seedOK[k]=true}
+    else if(window.SEED_OFF&&SEED_OFF[k]){for(var s2 in SEED_OFF[k])C.seed[k][s2]=SEED_OFF[k][s2];C.seedOK[k]=true;C.off=C.off||{};C.off[k]=true}
     else if(cmpl){all.forEach(function(r,i){C.seed[k][i+1]=r.n});C.seedOK[k]=true}
     else C.seedOK[k]=false;
   });
@@ -153,7 +154,7 @@ function viewLeague(C){var k=dv;var h='<div class="card"><h2>予選プール 順
   Object.keys(C.pool[k]).sort().forEach(function(p){h+=poolCard(C,k,p)});
   h+=seedCard(C,k);return h}
 function seedCard(C,k){var ok=C.seedOK[k],list=ok?Object.keys(C.seed[k]).sort(function(a,b){return a-b}).map(function(s){return [s,C.seed[k][s]]}):C.prov[k].map(function(n,i){return [i+1,n]});
-  return '<div class="card"><h2>決勝トーナメントのシード順位 <small>'+(ok?'確定':'暫定')+'</small></h2><p class="note">各プールの同じ順位どうしを「1試合あたりの勝点 → 得失点差 → 得点」で比べた総合順位です。1〜16位がメダルを争う決勝トーナメント、17位以下は順位決定戦に進みます。'+(ok?'':'予選がすべて終わると確定します。')+'</p><ol class="seeds">'+list.map(function(x){return '<li class="'+(x[0]<=16?'top':'')+(x[1]===pick?' me':'')+'"><b>'+x[0]+'</b>'+tn(x[1])+'</li>'}).join('')+'</ol></div>'}
+  return '<div class="card"><h2>決勝トーナメントのシード順位 <small>'+(C.off&&C.off[k]?'公式':ok?'確定':'暫定')+'</small></h2><p class="note">各プールの同じ順位どうしを「1試合あたりの勝点 → 得失点差 → 得点」で比べた総合順位です。1〜16位がメダルを争う決勝トーナメント、17位以下は順位決定戦に進みます。'+(ok?'':'予選がすべて終わると確定します。')+'</p><ol class="seeds">'+list.map(function(x){return '<li class="'+(x[0]<=16?'top':'')+(x[1]===pick?' me':'')+'"><b>'+x[0]+'</b>'+tn(x[1])+'</li>'}).join('')+'</ol></div>'}
 
 /* ---------- トーナメント ---------- */
 function bm(C,id){var m=MID[id];if(!m)return '';var v=sc(m.id),w=winH(v),h=C.team(m,'h'),a=C.team(m,'a');
@@ -170,7 +171,7 @@ function tree(C,k){var X=k+'-',h='<div class="tree"><div class="thd">ベスト16
   for(i=1;i<=2;i++)h+='<div class="tc r3 j" style="grid-column:3;grid-row:'+(8*i-6)+' / span 8">'+tm(C,X+'S01-'+i)+'</div>';
   h+='<div class="tc r4 j" style="grid-column:4;grid-row:2 / span 16">'+tm(C,X+'P01')+'</div>';
   return h+'</div>'}
-function viewTour(C){var k=dv;var h='<div class="card"><h2>決勝トーナメント</h2>'+divSeg('dv',k)+'<p class="note">シード順位1〜16位がメダルを争います。負けたチームも順位決定戦で最終順位まで戦います。'+(C.seedOK[k]?'':'<br><b>予選プールが終わるまで、対戦する国は「総合○位」で表示しています。</b>')+'</p></div>';
+function viewTour(C){var k=dv;var h='<div class="card"><h2>決勝トーナメント</h2>'+divSeg('dv',k)+'<p class="note">シード順位1〜16位がメダルを争います。負けたチームも順位決定戦で最終順位まで戦います。'+(C.off&&C.off[k]?'<br><b>シード順位・日時・コートは大会公式（dodgeballhub）の発表どおりです。</b>':'<br><b>この部門のシード順位は予選結果からの自動計算です。公式発表と違う場合があります。</b>')+(C.seedOK[k]?'':'<br><b>予選プールが終わるまで、対戦する国は「総合○位」で表示しています。</b>')+'</p></div>';
   var X=k+'-';
   function col(t,ids){return '<div class="bc"><h4>'+t+'</h4><div class="bcm">'+ids.map(function(i){return bm(C,X+i)}).join('')+'</div></div>'}
   h+='<div class="card"><h2>🏆 1〜4位（メダル）</h2><p class="note">国名の下は「予選の組と順位・シード順位」。勝った国は金色で、次の試合へ線がつながります。</p>'+tree(C,k)+'<div class="bz"><h4>3位決定戦（銅メダル）</h4>'+tm(C,X+'P03',1)+'</div></div>';
