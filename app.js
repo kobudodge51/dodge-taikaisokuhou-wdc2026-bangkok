@@ -75,7 +75,9 @@ function compute(){
     all.forEach(function(r){var P0=C.pool[k][r.pool],a={pts:0,df:0,sf:0};P0.rows.forEach(function(o){if(o.n===r.n||(o.rank>minN&&r.rank<=minN))return;var q=P0.sets[r.n+'|'+o.n];if(!q)return;a.sf+=q[0];a.df+=q[0]-q[1];a.pts+=q[0]>q[1]?WIN:q[0]===q[1]?DRAW:0});r.adj=a});
     all.sort(function(x,y){return (x.rank-y.rank)||(y.adj.pts-x.adj.pts)||(y.adj.df-x.adj.df)||(y.adj.sf-x.adj.sf)||x.pool.localeCompare(y.pool)});
     var dr=state.draw[k]||null;C.seed[k]={};C.prov[k]=all.map(function(r){return r.n});
-    if(window.SEED_OFF&&SEED_OFF[k]){for(var s2 in SEED_OFF[k])C.seed[k][s2]=SEED_OFF[k][s2];C.seedOK[k]=true;C.off=C.off||{};C.off[k]=true}
+    if(window.SEED_OFF&&SEED_OFF[k]){var OF=SEED_OFF[k],used={};for(var s2 in OF){C.seed[k][s2]=OF[s2];used[OF[s2]]=1}
+      var rest=all.map(function(r){return r.n}).filter(function(n){return !used[n]}),ri=0;for(var s3=1;s3<=all.length;s3++)if(!OF[s3])C.seed[k][s3]=cmpl?rest[ri++]:null;
+      C.seedOK[k]=true;C.off=C.off||{};C.off[k]=true}
     else if(dr&&Object.keys(dr).length){for(var s in dr)C.seed[k][s]=dr[s];C.seedOK[k]=true}
     else if(cmpl){all.forEach(function(r,i){C.seed[k][i+1]=r.n});C.seedOK[k]=true}
     else C.seedOK[k]=false;
