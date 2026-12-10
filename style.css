@@ -370,3 +370,27 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
   .tt2.ph b{font-size:9px;white-space:normal}
 }
 @media (max-width:620px){.tc.r2 .tx b,.tc.r3 .tx b,.tc.r4 .tx b{white-space:normal;word-break:break-all;text-overflow:clip;line-height:1.1}}
+
+/* 頂上決戦スタイルのトーナメント */
+:root{--pw:#F2C14E;--pn:rgba(255,255,255,.28)}
+:root[data-theme="light"]{--pw:#E5322D;--pn:#CFC6B4}
+.bk{width:100%;height:auto;display:block;overflow:visible}
+.bk text{font-family:inherit;fill:var(--tx)}
+.bk .sub{fill:var(--sub)}
+.bk .tn2{font-weight:600}
+.bk .wn{font-weight:800;fill:var(--tx)}
+.bk .ls{fill:var(--sub);opacity:.7}
+.bk .me{fill:var(--gold)}
+.bk .sc2{font-weight:800;fill:var(--gold);font-family:Oswald,sans-serif}
+.bk .box{fill:var(--card2);stroke:var(--line);stroke-width:1.2}
+.bk .champtx{fill:#fff;font-weight:800}
+.bk .scbg{fill:#05081A}
+.bk .sct{font-weight:700;fill:#fff;font-family:Oswald,sans-serif}
+.bk .glow{filter:drop-shadow(0 0 3px var(--pw))}
+.champline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:14px}
+.champline b{font-size:20px;color:var(--gold)}
+.champline small{color:var(--sub);width:100%}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--sub)}
+.legend i{display:inline-block;width:20px;height:4px;border-radius:2px;background:var(--pw);vertical-align:middle;margin-right:4px;box-shadow:0 0 4px var(--pw)}
+.note.c{text-align:center}
+.final{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.final li{padding:5px 8px;font-size:13px}

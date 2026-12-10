@@ -174,15 +174,57 @@ function tree(C,k){var X=k+'-',h='<div class="tree"><div class="thd">ベスト16
   for(i=1;i<=2;i++)h+='<div class="tc r3 j" style="grid-column:3;grid-row:'+(8*i-6)+' / span 8">'+tm(C,X+'S01-'+i)+'</div>';
   h+='<div class="tc r4 j" style="grid-column:4;grid-row:2 / span 16">'+tm(C,X+'P01')+'</div>';
   return h+'</div>'}
-function viewTour(C){var k=dv;var h='<div class="card"><h2>決勝トーナメント</h2>'+divSeg('dv',k)+'<p class="note">シード順位1〜16位がメダルを争います。負けたチームも順位決定戦で最終順位まで戦います。'+(C.off&&C.off[k]?'<br><b>シード順位・日時・コートは大会公式（dodgeballhub）の発表どおりです。</b>':'<br><b>この部門のシード順位は予選結果からの自動計算です。公式発表と違う場合があります。</b>')+(C.seedOK[k]?'':'<br><b>予選プールが終わるまで、対戦する国は「総合○位」で表示しています。</b>')+'</p></div>';
-  var X=k+'-';
-  function col(t,ids){return '<div class="bc"><h4>'+t+'</h4><div class="bcm">'+ids.map(function(i){return bm(C,X+i)}).join('')+'</div></div>'}
-  h+='<div class="card"><h2>🏆 1〜4位（メダル）</h2><p class="note">国名の下は「予選の組と順位・シード順位」。勝った国は金色で、次の試合へ線がつながります。</p>'+tree(C,k)+'<div class="bz"><h4>3位決定戦（銅メダル）</h4>'+tm(C,X+'P03',1)+'</div></div>';
-  var groups={};MS.forEach(function(m){if(m.dv!==k||m.pool||!m.pl)return;var b=m.pl[1];if(/^(R16|Q01|S01|P01|P03)/.test(m.id.slice(3)))return;
-    var key=b==='1–16'?(/Q09|S09|P09|P11|S13|P13|P15/.test(m.id)?'9–16':'5–8'):b;(groups[key]=groups[key]||[]).push(m)});
-  Object.keys(groups).sort(function(a,b){return parseInt(a)-parseInt(b)}).forEach(function(g){var ms=groups[g];var G=C.grp[k+'|'+g];
-    h+='<div class="card"><h2>'+band(g)+'位 決定戦'+(G?'（3チーム総当たり）':'')+'</h2>'+(G?grpTable(G):'')+'<div class="ml grid">'+ms.map(function(m){return card(C,m,{time:1,day:1})}).join('')+'</div></div>'});
-  h+=finalCard(C,k);return h}
+/* ---------- トーナメント（頂上決戦スタイル：SVGで勝ち上がりを線でつなぐ） ---------- */
+function est(t,z){var w=0;for(var i=0;i<t.length;i++)w+=/[　-鿿＀-￯]/.test(t[i])?z:z*.58;return w}
+function seg(p,k){var col=k==='win'?'var(--pw)':'var(--pn)';return '<polyline'+(k?' class="glow"':'')+' points="'+p+'" fill="none" stroke="'+col+'" stroke-width="'+(k?4.5:1.6)+'" stroke-linejoin="round" stroke-linecap="round"/>'}
+function flagSvg(n,x,y,w){var t=TEAMS[n];if(!t)return '';w=w||16;var h=Math.round(w*.75);if(t[1]==='tpe')return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#fff"/><text x="'+(x+w/2)+'" y="'+(y+h-3)+'" font-size="6" text-anchor="middle" fill="#0E1430" font-weight="800">TPE</text>';return '<image href="'+fsrc(t[1])+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid slice"/>'}
+function shortF(f){var q=f.match(/^Seed (\d+)$/);if(q)return '総合'+q[1]+'位';q=f.match(/^(Winner|Loser) of [A-Z]{2}-(.+)$/);if(q)return q[2]+(q[1]==='Winner'?'勝者':'敗者');return f}
+function MI(C,id){var m=MID[id];if(!m)return null;var v=sc(m.id),w=winH(v),h=C.team(m,'h'),a=C.team(m,'a');return {m:m,v:v,h:h,a:a,win:w===null||!v?null:(w?h:a),lose:w===null||!v?null:(w?a:h),wh:w}}
+function tlabel(m){return DSHORT[m.d]+' '+m.t+' C'+m.c}
+/* 全体図（横向き）：rootから「Winner of」をたどって木を描く */
+function fullBracket(C,rootId,title,champ){var R=MI(C,rootId);if(!R)return '';
+  var W=360,x0=132,gap=34,top=10,leaves=0,body='',D=0;
+  function dep(id){var m=MID[id];if(!m)return 0;var d=0;[m.h,m.a].forEach(function(f){var q=f.match(/^Winner of (.+)$/);if(q&&MID[q[1]])d=Math.max(d,dep(q[1])+1)});return d}
+  D=dep(rootId)+1;var step=(W-30-x0)/D;function jx(d){return x0+(D-d)*step}
+  function draw(id,d){var I=MI(C,id),m=I.m,ys={};
+    [['h',m.h,I.h,I.v?I.v.a:null],['a',m.a,I.a,I.v?I.v.b:null]].forEach(function(S){var q=S[1].match(/^Winner of (.+)$/),y,fx,kind,won=I.win&&S[2]===I.win;
+      if(q&&MID[q[1]]){var ch=draw(q[1],d+1);y=ch.y;fx=jx(d+1);kind=ch.done?(I.win?(won?'win':null):'win'):null}
+      else{y=top+gap*(leaves++)+gap/2;fx=x0;kind=won?'win':null;var n=S[2],lab=n?jn(n):shortF(S[1]),z=12;while(z>7&&est(lab,z)>x0-30)z-=.25;
+        body+=(n?flagSvg(n,x0-22,y-6,16):'')+'<text x="'+(x0-27)+'" y="'+(y+4)+'" font-size="'+z+'" text-anchor="end" class="'+(n?(I.win===n?'wn':I.lose===n?'ls':'tn2')+(n===pick?' me':''):'sub')+'">'+esc(lab)+'</text>'}
+      ys[S[0]]=y;body+=seg(fx+','+y+' '+jx(d)+','+y,kind);
+      if(S[3]!=null)body+='<text x="'+(jx(d)-5)+'" y="'+(y-4)+'" font-size="10.5" text-anchor="end" class="sc2">'+S[3]+'</text>'});
+    var ym=(ys.h+ys.a)/2;
+    body=seg(jx(d)+','+ys.h+' '+jx(d)+','+ym,I.win&&I.win===I.h?'win':null)+seg(jx(d)+','+ys.a+' '+jx(d)+','+ym,I.win&&I.win===I.a?'win':null)+body;
+    body+='<text x="'+(d===0?W-4:jx(d)+3)+'" y="'+(ym+10)+'" font-size="6.5" class="sub"'+(d===0?' text-anchor="end"':'')+'>'+tlabel(m).replace(/^12\//,'')+'</text>';
+    return {y:ym,done:!!I.win}}
+  var r=draw(rootId,0);body+=seg(jx(0)+','+r.y+' '+(W-4)+','+r.y,r.done?'win':null);
+  var H=top*2+gap*leaves;
+  return '<div class="card"><h2>'+esc(title)+'</h2><div class="champline"><span>'+champ+'：</span>'+(R.win?fl(R.win)+'<b>'+esc(jn(R.win))+'</b>':'<b class="ph">未確定</b>')+(R.lose?'<small>'+(champ==='優勝'?'準優勝':(parseInt(champ)+1)+'位')+'：'+esc(jn(R.lose))+'</small>':'')+'</div><svg class="bk" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title)+'">'+body+'</svg><p class="note">線の上の数字は取ったセット数。線の下の小さい字は「日 時刻 コート」です。</p></div>'}
+/* 4チームの山（準決勝2試合 → 上位決定戦・下位決定戦） */
+function bracket4(C,title,ida,idb,idf,idt,pl){var A=MI(C,ida),B=MI(C,idb),F=MI(C,idf),T=MI(C,idt);if(!A||!B||!F)return '';
+  var x=[40,120,200,280],yB=232,yS=150,yF=74,j1=80,j2=240,cx=160,h='<svg class="bk" viewBox="0 0 320 300" role="img" aria-label="'+esc(title)+'">';
+  function k(I,side){return I&&I.win?(I.win===(side==='h'?I.h:I.a)?'win':null):null}
+  [[A,x[0],x[1],j1],[B,x[2],x[3],j2]].forEach(function(g){h+=seg(g[1]+','+yB+' '+g[1]+','+yS+' '+g[3]+','+yS,k(g[0],'h'))+seg(g[2]+','+yB+' '+g[2]+','+yS+' '+g[3]+','+yS,k(g[0],'a'))});
+  h+=seg(j1+','+yS+' '+j1+','+yF+' '+cx+','+yF,A.win?(F.win?(F.win===A.win?'win':null):'win'):null)+seg(j2+','+yS+' '+j2+','+yF+' '+cx+','+yF,B.win?(F.win?(F.win===B.win?'win':null):'win'):null)+seg(cx+','+yF+' '+cx+',46',F.win?'win':null);
+  var cn=F.win?jn(F.win):'—',z=14;while(z>8&&est(cn,z)>(F.win?100:120))z-=.25;
+  h+='<rect x="'+(cx-74)+'" y="6" width="148" height="40" rx="8" fill="url(#gch)"/><text x="'+cx+'" y="20" font-size="9" text-anchor="middle" class="champtx">'+pl[0]+'</text>'+(F.win?flagSvg(F.win,cx-74+10,24,16):'')+'<text x="'+(cx+(F.win?8:0))+'" y="38" font-size="'+z+'" text-anchor="middle" class="champtx">'+esc(cn)+'</text>';
+  h+='<text x="'+cx+'" y="'+(yF-7)+'" font-size="8.5" text-anchor="middle" class="sub">'+tlabel(F.m)+'</text><text x="'+j1+'" y="'+(yS+14)+'" font-size="8.5" text-anchor="middle" class="sub">'+tlabel(A.m)+'</text><text x="'+j2+'" y="'+(yS+14)+'" font-size="8.5" text-anchor="middle" class="sub">'+tlabel(B.m)+'</text>';
+  function st(x0,y,v){return v==null?'':'<rect class="scbg" x="'+(x0-11)+'" y="'+(y-10)+'" width="22" height="15" rx="3"/><text x="'+x0+'" y="'+(y+1.5)+'" font-size="10.5" text-anchor="middle" class="sct">'+v+'</text>'}
+  if(A.v)h+=st(x[0]+14,yS+36,A.v.a)+st(x[1]-14,yS+36,A.v.b);if(B.v)h+=st(x[2]+14,yS+36,B.v.a)+st(x[3]-14,yS+36,B.v.b);if(F.v)h+=st(j1+22,yF+22,F.win===A.win?(F.wh?F.v.a:F.v.b):(F.wh?F.v.b:F.v.a))+st(j2-22,yF+22,F.win===B.win?(F.wh?F.v.a:F.v.b):(F.wh?F.v.b:F.v.a));
+  [[A,'h',x[0],A.m.h],[A,'a',x[1],A.m.a],[B,'h',x[2],B.m.h],[B,'a',x[3],B.m.a]].forEach(function(q){var n=q[0][q[1]],lab=n?jn(n):shortF(q[3]),z=11;while(z>6.5&&est(lab,z)>66)z-=.25;
+    h+='<rect class="box" x="'+(q[2]-37)+'" y="'+yB+'" width="74" height="52" rx="7"/>'+(n?flagSvg(n,q[2]-9,yB+7,18):'')+'<text x="'+q[2]+'" y="'+(yB+(n?40:30))+'" font-size="'+z+'" text-anchor="middle" class="'+(n?(q[0].win===n?'wn':q[0].lose===n?'ls':'tn2')+(n===pick?' me':''):'sub')+'">'+esc(lab)+'</text>'});
+  h+='</svg>';
+  var low='';if(T){low='<p class="note c">'+pl[2]+'：'+(T.win?esc(jn(T.win)):'—')+'　'+pl[3]+'：'+(T.lose?esc(jn(T.lose)):'—')+'（'+tlabel(T.m)+'）'+(T.v?'　'+T.v.a+'-'+T.v.b:'')+'</p>'}
+  return '<div class="card"><h2>'+esc(title)+'</h2>'+h+low+'</div>'}
+function viewTour(C){var k=dv,X=k+'-';var h='<div class="card"><h2>決勝トーナメント</h2>'+divSeg('dv',k)+'<p class="note">シード1〜16位がメダルを争い、負けたチームも順位決定戦で最終順位まで戦います。'+(C.off&&C.off[k]?'<br><b>シード順位・日時・コートは大会公式（dodgeballhub）の発表どおりです。</b>':'')+(C.seedOK[k]?'':'<br><b>予選が終わるまでは「総合○位」と表示しています。</b>')+'</p><div class="legend"><span><i></i>勝ち上がり</span></div></div>';
+  h+=finalCard(C,k);
+  h+=fullBracket(C,X+'P01','上位トーナメント（1〜16位の勝ち上がり・全体）','優勝');
+  h+=fullBracket(C,X+'P09','9〜16位の順位決定（勝ち上がり・全体）','9位');
+  var B4=[['S01','P01','P03',1],['S05','P05','P07',5],['S09','P09','P11',9],['S13','P13','P15',13],['L17-S','P17','P19',17],['L21-S','P21','P23',21],['L25-S','P25','P27',25],['L29-S','P29','P31',29]];
+  B4.forEach(function(b){var a=X+b[0]+(b[0].slice(-1)==='S'?'1':'-1'),c=X+b[0]+(b[0].slice(-1)==='S'?'2':'-2');if(!MID[a])return;var n=b[3];
+    h+=bracket4(C,n+'〜'+(n+3)+'位'+(n===1?'（メダル）':''),a,c,X+b[1],X+b[2],n===1?['優勝','準優勝','3位','4位']:[n+'位',(n+1)+'位',(n+2)+'位',(n+3)+'位'])});
+  Object.keys(C.grp).forEach(function(g){var G=C.grp[g];if(G.dv!==k)return;h+='<div class="card"><h2>'+band(G.band)+'位 決定戦（総当たり）</h2>'+grpTable(G)+'<div class="ml grid">'+G.ms.map(function(m){return card(C,m,{time:1,day:1})}).join('')+'</div></div>'});
+  return h+'<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gch" x1="0" x2="1"><stop offset="0" stop-color="#C8173F"/><stop offset="1" stop-color="#E8B54A"/></linearGradient></defs></svg>'}
 function grpTable(G){return '<table class="st sm"><thead><tr><th>順</th><th class="l">国</th><th>勝</th><th>分</th><th>負</th><th>得失</th></tr></thead><tbody>'+G.rows.map(function(r,i){return '<tr class="'+(r.n===pick?'me':'')+'"><td class="rk">'+(G.complete?(+G.band.split('–')[0]+i):'-')+'</td><td class="l">'+tn(r.n)+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+(r.df>0?'+':'')+r.df+'</td></tr>'}).join('')+'</tbody></table>'}
 function finalCard(C,k){var p=C.place[k]||{},n=NTEAM[k],rows='';for(var i=1;i<=n;i++)rows+='<li class="'+(i<=3?'m'+i:'')+(p[i]&&p[i]===pick?' me':'')+'"><b>'+i+'</b>'+(p[i]?tn(p[i]):'<span class="ph">未確定</span>')+'</li>';
   return '<div class="card"><h2>最終順位 <small>'+DN[k]+'・'+n+'チーム</small></h2><ol class="final">'+rows+'</ol></div>'}
