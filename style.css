@@ -394,3 +394,30 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
 .legend i{display:inline-block;width:20px;height:4px;border-radius:2px;background:var(--pw);vertical-align:middle;margin-right:4px;box-shadow:0 0 4px var(--pw)}
 .note.c{text-align:center}
 .final{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}.final li{padding:5px 8px;font-size:13px}
+
+/* トーナメント改良 */
+
+.tsub button{font-size:13px;padding:8px 6px}
+.bk .lf{fill:var(--card2);stroke:var(--line)}
+.bk .lfw{fill:rgba(242,193,78,.14);stroke:var(--pw);stroke-width:1.2}
+.bk .lfme{stroke:var(--gold);stroke-width:1.6}
+.bk .pw{fill:var(--pw)}.bk .pn{fill:#2A3260}
+:root[data-theme="light"] .bk .pn{fill:#D9D4CA}
+.bk .pwt{fill:#1B1200;font-weight:800;font-family:Oswald,sans-serif}
+.bk .pnt{fill:var(--tx);font-weight:700;font-family:Oswald,sans-serif}
+.champline .cl{background:linear-gradient(90deg,#C8173F,#E8B54A);color:#fff;font-weight:800;font-size:12px;border-radius:20px;padding:2px 10px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:0 0 14px}
+.pd{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;display:grid;justify-items:center;gap:4px;text-align:center;box-shadow:var(--sh);min-width:0}
+.pd i{font-style:normal;font-size:26px;line-height:1}
+.pd b{font-size:13px;line-height:1.2;word-break:break-all}
+.pd small{font-size:11px;color:var(--sub)}
+.pd.p1{padding:16px 6px;border-color:var(--gold);background:linear-gradient(180deg,rgba(232,181,74,.22),var(--card))}
+.pd.p1 i{font-size:34px}.pd.p1 b{font-size:15px;color:var(--gold)}
+.pd.me{outline:2px solid var(--gold)}
+.rl summary{cursor:pointer;font-weight:800;display:flex;align-items:center;gap:8px;list-style:none}
+.rl summary::after{content:"▾";margin-left:auto;color:var(--sub)}
+.rl[open] summary::after{content:"▴"}
+.rl summary small{color:var(--sub);font-weight:600}
+.rl[open] summary{margin-bottom:10px}
+
+:root[data-theme="light"] .bk .pwt{fill:#fff}
