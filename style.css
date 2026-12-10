@@ -421,3 +421,4 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
 .rl[open] summary{margin-bottom:10px}
 
 :root[data-theme="light"] .bk .pwt{fill:#fff}
+.bk .sd{fill:var(--sub);font-weight:600}

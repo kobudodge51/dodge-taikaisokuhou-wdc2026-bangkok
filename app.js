@@ -164,7 +164,7 @@ function bm(C,id){var m=MID[id];if(!m)return '';var v=sc(m.id),w=winH(v),h=C.tea
   function r(n,f,val,win){return '<div class="br'+(win===true?' w':win===false?' l':'')+(n&&n===pick?' me':'')+'">'+(n?'<span class="bt">'+fl(n)+'<b>'+esc(jn(n))+'</b></span>':'<span class="bt ph">'+esc(feeder(f))+'</span>')+'<i>'+(val==null?'':val)+'</i></div>'}
   return '<div class="bm'+(medal(m)?' md-'+medal(m):'')+'"><div class="bh">'+DAYLB[m.d].slice(0,5)+' '+m.t+' ｜ C'+m.c+'<span>'+m.id.replace(/^..-/,'')+'</span></div>'+r(h,m.h,v?v.a:null,v?w:undefined)+r(a,m.a,v?v.b:null,v&&w!==null?!w:undefined)+'</div>'}
 /* ---------- トーナメント表（線つき） ---------- */
-function seedOf(C,k,n){var r=null,sd=null;for(var p in C.pool[k])C.pool[k][p].rows.forEach(function(x){if(x.n===n)r=x});for(var s in C.seed[k])if(C.seed[k][s]===n)sd=s;return r?(r.pool+'組'+r.rank+'位'+(sd?'・シード'+sd:'')):''}
+function seedOf(C,k,n){var r=null,sd=null;for(var p in C.pool[k])C.pool[k][p].rows.forEach(function(x){if(x.n===n)r=x});for(var s in C.seed[k])if(C.seed[k][s]===n)sd=s;return r?('プール'+r.pool+' '+r.rank+'位'+(sd?'・シード'+sd:'')):''}
 function tm(C,id,full){var m=MID[id];if(!m)return '';var v=sc(m.id),w=winH(v),h=C.team(m,'h'),a=C.team(m,'a');
   function r(n,f,val,win){return '<div class="tr'+(win===true?' w':win===false?' l':'')+(n&&n===pick?' me':'')+'">'+(n?'<span class="tt2">'+fl(n)+'<span class="tx"><b>'+esc(jn(n))+'</b>'+(full?'<small>'+seedOf(C,m.dv,n)+'</small>':'')+'</span></span>':'<span class="tt2 ph"><span class="tx"><b>'+esc(feeder(f))+'</b></span></span>')+'<i>'+(val==null?'':val)+'</i></div>'}
   return '<div class="tbx'+(medal(m)?' md-'+medal(m):'')+(full?' full':'')+'"><div class="th">'+DSHORT[m.d]+' '+m.t+'・C'+m.c+'</div>'+r(h,m.h,v?v.a:null,v?w:undefined)+r(a,m.a,v?v.b:null,v&&w!==null?!w:undefined)+'</div>'}
@@ -185,7 +185,7 @@ function MI(C,id){var m=MID[id];if(!m)return null;var v=sc(m.id),w=winH(v),h=C.t
 function tlabel(m){return DSHORT[m.d]+' '+m.t+' C'+m.c}
 /* 全体図（横向き）：rootから「Winner of」をたどって木を描く */
 function fullBracket(C,rootId,title,champ){var R=MI(C,rootId);if(!R)return '';
-  var W=360,x0=150,gap=40,top=8,leaves=0,body='',pills='',D=0;
+  var W=360,x0=150,gap=46,top=8,leaves=0,body='',pills='',D=0;
   function dep(id){var m=MID[id];if(!m)return 0;var d=0;[m.h,m.a].forEach(function(f){var q=f.match(/^Winner of (.+)$/);if(q&&MID[q[1]])d=Math.max(d,dep(q[1])+1)});return d}
   D=dep(rootId)+1;var step=(W-14-x0)/D;function jx(d){return x0+(D-d)*step}
   function pill(x,y,v,win){return '<rect x="'+(x-10)+'" y="'+(y-8)+'" width="20" height="16" rx="4" class="'+(win?'pw':'pn')+'"/><text x="'+x+'" y="'+(y+4.2)+'" font-size="11" text-anchor="middle" class="'+(win?'pwt':'pnt')+'">'+v+'</text>'}
@@ -193,7 +193,7 @@ function fullBracket(C,rootId,title,champ){var R=MI(C,rootId);if(!R)return '';
     [['h',m.h,I.h,I.v?I.v.a:null],['a',m.a,I.a,I.v?I.v.b:null]].forEach(function(S){var q=S[1].match(/^Winner of (.+)$/),y,fx,kind,won=!!(I.win&&S[2]===I.win);
       if(q&&MID[q[1]]){var ch=draw(q[1],d+1);y=ch.y;fx=jx(d+1);kind=ch.done?(I.win?(won?'win':null):'win'):null}
       else{y=top+gap*(leaves++)+gap/2;fx=x0;kind=won?'win':null;var n=S[2],lab=n?jn(n):shortF(S[1]),z=n?13:10.5;while(z>8&&est(lab,z)>x0-36)z-=.25;
-        body+='<rect x="2" y="'+(y-15)+'" width="'+(x0-6)+'" height="30" rx="7" class="'+(n&&I.win===n?'lfw':'lf')+(n===pick?' lfme':'')+'"/>'+(n?flagSvg(n,x0-30,y-8,22):'')+'<text x="10" y="'+(y+4.5)+'" font-size="'+z+'" class="'+(n?(I.win===n?'wn':I.lose===n?'ls':'tn2'):'sub')+'">'+esc(lab)+'</text>'}
+        var sd=n?seedOf(C,m.dv,n):'';body+='<rect x="2" y="'+(y-19)+'" width="'+(x0-6)+'" height="38" rx="7" class="'+(n&&I.win===n?'lfw':'lf')+(n===pick?' lfme':'')+'"/>'+(n?flagSvg(n,x0-30,y-8,22):'')+'<text x="10" y="'+(y+(sd?1:4.5))+'" font-size="'+z+'" class="'+(n?(I.win===n?'wn':I.lose===n?'ls':'tn2'):'sub')+'">'+esc(lab)+'</text>'+(sd?'<text x="10" y="'+(y+13)+'" font-size="9.5" class="sd">'+esc(sd)+'</text>':'')}
       ys[S[0]]=y;body+=seg(fx+','+y+' '+jx(d)+','+y,kind);
       if(S[3]!=null)pills+=pill(jx(d)-14,y,S[3],won)});
     var ym=(ys.h+ys.a)/2;
@@ -204,7 +204,7 @@ function fullBracket(C,rootId,title,champ){var R=MI(C,rootId);if(!R)return '';
   return '<div class="card"><h2>'+esc(title)+'</h2><div class="champline"><span class="cl">'+champ+'</span>'+(R.win?fl(R.win)+'<b>'+esc(jn(R.win))+'</b>':'<b class="ph">これから決まります</b>')+'</div><svg class="bk" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(title)+'">'+body+pills+'</svg></div>'}
 /* 4チームの山（準決勝2試合 → 上位決定戦・下位決定戦） */
 function bracket4(C,title,ida,idb,idf,idt,pl){var A=MI(C,ida),B=MI(C,idb),F=MI(C,idf),T=MI(C,idt);if(!A||!B||!F)return '';
-  var x=[40,120,200,280],yB=232,yS=150,yF=74,j1=80,j2=240,cx=160,h='<svg class="bk" viewBox="0 0 320 300" role="img" aria-label="'+esc(title)+'">';
+  var x=[40,120,200,280],yB=232,yS=150,yF=74,j1=80,j2=240,cx=160,h='<svg class="bk" viewBox="0 0 320 314" role="img" aria-label="'+esc(title)+'">';
   function k(I,side){return I&&I.win?(I.win===(side==='h'?I.h:I.a)?'win':null):null}
   [[A,x[0],x[1],j1],[B,x[2],x[3],j2]].forEach(function(g){h+=seg(g[1]+','+yB+' '+g[1]+','+yS+' '+g[3]+','+yS,k(g[0],'h'))+seg(g[2]+','+yB+' '+g[2]+','+yS+' '+g[3]+','+yS,k(g[0],'a'))});
   h+=seg(j1+','+yS+' '+j1+','+yF+' '+cx+','+yF,A.win?(F.win?(F.win===A.win?'win':null):'win'):null)+seg(j2+','+yS+' '+j2+','+yF+' '+cx+','+yF,B.win?(F.win?(F.win===B.win?'win':null):'win'):null)+seg(cx+','+yF+' '+cx+',46',F.win?'win':null);
@@ -214,8 +214,8 @@ function bracket4(C,title,ida,idb,idf,idt,pl){var A=MI(C,ida),B=MI(C,idb),F=MI(C
   function st(x0,y,v,w){return v==null?'':'<rect class="'+(w?'pw':'pn')+'" x="'+(x0-11)+'" y="'+(y-10)+'" width="22" height="16" rx="4"/><text x="'+x0+'" y="'+(y+2)+'" font-size="11" text-anchor="middle" class="'+(w?'pwt':'pnt')+'">'+v+'</text>'}
   if(A.v)h+=st(x[0]+14,yS+36,A.v.a,A.win&&A.win===A.h)+st(x[1]-14,yS+36,A.v.b,A.win&&A.win===A.a);if(B.v)h+=st(x[2]+14,yS+36,B.v.a,B.win&&B.win===B.h)+st(x[3]-14,yS+36,B.v.b,B.win&&B.win===B.a);if(F.v&&F.win){var fa=F.win===A.win,fw=F.wh?F.v.a:F.v.b,fl2=F.wh?F.v.b:F.v.a;h+=st(j1+22,yF+22,fa?fw:fl2,fa)+st(j2-22,yF+22,fa?fl2:fw,!fa)}
   [[A,'h',x[0],A.m.h],[A,'a',x[1],A.m.a],[B,'h',x[2],B.m.h],[B,'a',x[3],B.m.a]].forEach(function(q){var n=q[0][q[1]],lab=n?jn(n):shortF(q[3]),z=11;while(z>6.5&&est(lab,z)>66)z-=.25;
-    var bx='<rect class="'+(n&&q[0].win===n?'lfw':'box')+(n===pick?' lfme':'')+'" x="'+(q[2]-37)+'" y="'+yB+'" width="74" height="52" rx="7"/>';
-    if(n)h+=bx+flagSvg(n,q[2]-11,yB+7,22)+'<text x="'+q[2]+'" y="'+(yB+42)+'" font-size="'+z+'" text-anchor="middle" class="'+(q[0].win===n?'wn':q[0].lose===n?'ls':'tn2')+'">'+esc(lab)+'</text>';
+    var bx='<rect class="'+(n&&q[0].win===n?'lfw':'box')+(n===pick?' lfme':'')+'" x="'+(q[2]-37)+'" y="'+yB+'" width="74" height="'+(n?68:58)+'" rx="7"/>';
+    if(n){var sd2=seedOf(C,q[0].m.dv,n),z2=8;while(z2>6&&est(sd2,z2)>70)z2-=.25;h+=bx+flagSvg(n,q[2]-11,yB+6,22)+'<text x="'+q[2]+'" y="'+(yB+37)+'" font-size="'+z+'" text-anchor="middle" class="'+(q[0].win===n?'wn':q[0].lose===n?'ls':'tn2')+'">'+esc(lab)+'</text>'+(sd2?sd2.split('・').map(function(t,i){return '<text x="'+q[2]+'" y="'+(yB+50+i*11)+'" font-size="9" text-anchor="middle" class="sd">'+esc(t)+'</text>'}).join(''):'')}
     else{var pr=lab.split('の');h+=bx+'<text x="'+q[2]+'" y="'+(yB+23)+'" font-size="10" text-anchor="middle" class="sub">'+esc(pr[0])+'</text>'+(pr[1]?'<text x="'+q[2]+'" y="'+(yB+38)+'" font-size="10" text-anchor="middle" class="sub">の'+esc(pr[1])+'</text>':'')}});
   h+='</svg>';
   var low='';if(T){low='<p class="note c">'+pl[2]+'：'+(T.win?esc(jn(T.win)):'—')+'　'+pl[3]+'：'+(T.lose?esc(jn(T.lose)):'—')+'（'+tlabel(T.m)+'）'+(T.v?'　'+T.v.a+'-'+T.v.b:'')+'</p>'}
