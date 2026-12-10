@@ -8,7 +8,7 @@ var DAYS=[['07','12/7','月'],['08','12/8','火'],['09','12/9','水'],['10','12/
 var DAYLB={},DSHORT={};DAYS.forEach(function(d){DAYLB[d[0]]=d[1]+'（'+d[2]+'）';DSHORT[d[0]]=d[1]});
 var HALL1=[1,2,13],HALL2=[[11,12,0,6,7],[9,10,0,4,5],[0,8,0,0,3]];
 function ctype(c){return c<=2?'ハイブリッド':c<=7?'フォーム':'クロス'}
-var WIN=3,DRAW=1;            // 予選プールの勝点（勝ち3・引き分け1・負け0）
+var WIN=2,DRAW=1;            // 予選プールの勝点（公式：勝ち2・引き分け1・負け0）
 var MAXN=99;
 var FX=window.FIX||{};var MS=window.M.map(function(x){var pool=x[5].length===1,f=FX[x[0]];if(f){x=x.slice();x[1]=f[0];x[2]=f[1];x[3]=f[2]}return {id:x[0],d:x[1],t:x[2],c:x[3],dv:x[4],st:x[5],pool:pool,h:x[6],a:x[7],pl:window.PL[x[0]]||null}});
 var MID={};MS.forEach(function(m){MID[m.id]=m});
@@ -57,22 +57,23 @@ function medal(m){return m.st==='Gold medal'?'gold':m.st==='Bronze medal'?'bronz
 function compute(){
   var C={pool:{},seed:{},seedOK:{},prov:{},place:{},grp:{}};
   DIV.forEach(function(d){var k=d[0];C.pool[k]={};
-    Object.keys(POOLS[k]).sort().forEach(function(p){var rows={},h2h={},n=0,done=0;
+    Object.keys(POOLS[k]).sort().forEach(function(p){var rows={},h2h={},sets={},n=0,done=0;
       POOLS[k][p].forEach(function(t){rows[t]={n:t,p:0,w:0,d:0,l:0,sf:0,sa:0,pts:0}});
       MS.forEach(function(m){if(!m.pool||m.dv!==k||m.st!==p)return;n++;var v=sc(m.id);if(!v)return;done++;var A=rows[m.h],B=rows[m.a];
         A.p++;B.p++;A.sf+=v.a;A.sa+=v.b;B.sf+=v.b;B.sa+=v.a;if(v.a>v.b){A.w++;B.l++}else if(v.b>v.a){B.w++;A.l++}else{A.d++;B.d++}
-        h2h[m.h+'|'+m.a]=v.a-v.b;h2h[m.a+'|'+m.h]=v.b-v.a});
+        h2h[m.h+'|'+m.a]=v.a-v.b;h2h[m.a+'|'+m.h]=v.b-v.a;sets[m.h+'|'+m.a]=[v.a,v.b];sets[m.a+'|'+m.h]=[v.b,v.a]});
       var arr=Object.keys(rows).map(function(t){var r=rows[t];r.pts=r.w*WIN+r.d*DRAW;r.df=r.sf-r.sa;return r});
-      function base(x,y){return y.pts-x.pts}
-      arr.sort(function(x,y){var b=base(x,y);if(b)return b;var tied=arr.filter(function(o){return !base(o,x)});
-        if(tied.length===2){var hh=h2h[x.n+'|'+y.n];if(hh)return -hh}
-        return (y.df-x.df)||(y.sf-x.sf)||jn(x.n).localeCompare(jn(y.n),'ja')});
+      function mini(x,y,tied){var a={pts:0,df:0},b={pts:0,df:0};tied.forEach(function(o){if(o.n!==x.n){var q=h2h[x.n+'|'+o.n];if(q!=null){a.df+=q;a.pts+=q>0?WIN:q===0?DRAW:0}}if(o.n!==y.n){var q2=h2h[y.n+'|'+o.n];if(q2!=null){b.df+=q2;b.pts+=q2>0?WIN:q2===0?DRAW:0}}});return (b.pts-a.pts)||(b.df-a.df)}
+      arr.sort(function(x,y){var b=y.pts-x.pts;if(b)return b;var tied=arr.filter(function(o){return o.pts===x.pts});
+        return mini(x,y,tied)||(y.df-x.df)||(y.sf-x.sf)||jn(x.n).localeCompare(jn(y.n),'ja')});
       arr.forEach(function(r,i){r.rank=i+1;r.pool=p});
-      C.pool[k][p]={rows:arr,n:n,done:done,complete:n>0&&done===n}});
-    /* シード（総合順位）：同じ順位どうしを勝点率→得失点率→得点率で並べる */
-    var all=[],cmpl=true;Object.keys(C.pool[k]).forEach(function(p){var P0=C.pool[k][p];if(!P0.complete)cmpl=false;P0.rows.forEach(function(r){all.push(r)})});
-    function rt(r,f){return r.p?r[f]/r.p:0}
-    all.sort(function(x,y){return (x.rank-y.rank)||(rt(y,'pts')-rt(x,'pts'))||(rt(y,'df')-rt(x,'df'))||(rt(y,'sf')-rt(x,'sf'))||x.pool.localeCompare(y.pool)});
+      C.pool[k][p]={rows:arr,n:n,done:done,complete:n>0&&done===n,sets:sets}});
+    /* シード（総合順位）：公式ルール
+       同じ予選順位のチームどうしを比べる。6チームのプールでは最下位（6位）との試合を除き、
+       全員が同じ試合数（最小プール人数−1）で比べる → 勝点 → 得失セット差 → 獲得セット */
+    var all=[],cmpl=true,minN=99;Object.keys(C.pool[k]).forEach(function(p){var P0=C.pool[k][p];minN=Math.min(minN,P0.rows.length);if(!P0.complete)cmpl=false;P0.rows.forEach(function(r){all.push(r)})});
+    all.forEach(function(r){var P0=C.pool[k][r.pool],a={pts:0,df:0,sf:0};P0.rows.forEach(function(o){if(o.n===r.n||(o.rank>minN&&r.rank<=minN))return;var q=P0.sets[r.n+'|'+o.n];if(!q)return;a.sf+=q[0];a.df+=q[0]-q[1];a.pts+=q[0]>q[1]?WIN:q[0]===q[1]?DRAW:0});r.adj=a});
+    all.sort(function(x,y){return (x.rank-y.rank)||(y.adj.pts-x.adj.pts)||(y.adj.df-x.adj.df)||(y.adj.sf-x.adj.sf)||x.pool.localeCompare(y.pool)});
     var dr=state.draw[k]||null;C.seed[k]={};C.prov[k]=all.map(function(r){return r.n});
     if(dr&&Object.keys(dr).length){for(var s in dr)C.seed[k][s]=dr[s];C.seedOK[k]=true}
     else if(window.SEED_OFF&&SEED_OFF[k]){for(var s2 in SEED_OFF[k])C.seed[k][s2]=SEED_OFF[k][s2];C.seedOK[k]=true;C.off=C.off||{};C.off[k]=true}
@@ -150,11 +151,11 @@ function poolCard(C,k,p){var P0=C.pool[k][p];
   var ts=P0.rows.map(function(r){return r.n}),mx={};MS.forEach(function(m){if(m.pool&&m.dv===k&&m.st===p){mx[m.h+'|'+m.a]=[m,0];mx[m.a+'|'+m.h]=[m,1]}});
   h+='<h3 class="sub">対戦表</h3><table class="mx"><colgroup><col class="c-nm">'+ts.map(function(){return '<col>'}).join('')+'</colgroup><thead><tr><th></th>'+ts.map(function(t,i){return '<th><i class="no">'+(i+1)+'</i>'+fl(t)+'</th>'}).join('')+'</tr></thead><tbody>'+ts.map(function(a,ai){return '<tr class="'+(a===pick?'me':'')+'"><th class="l"><i class="no">'+(ai+1)+'</i>'+tn(a)+'</th>'+ts.map(function(b){if(a===b)return '<td class="x"></td>';var e=mx[a+'|'+b];if(!e)return '<td></td>';var v=sc(e[0].id);if(!v)return '<td class="pend"><small>'+DSHORT[e[0].d]+'<br>'+e[0].t+'</small></td>';var s2=e[1]?[v.b,v.a]:[v.a,v.b];return '<td class="'+(s2[0]>s2[1]?'w':s2[0]<s2[1]?'l':'d')+'"><i>'+(s2[0]>s2[1]?'○':s2[0]<s2[1]?'×':'△')+'</i>'+s2[0]+'-'+s2[1]+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
   return h}
-function viewLeague(C){var k=dv;var h='<div class="card"><h2>予選プール 順位表</h2>'+divSeg('dv',k)+'<p class="note">勝ち'+WIN+'点・引き分け'+DRAW+'点・負け0点。同じ勝点のときは 直接対決（2チームのとき）→ 得失点差 → 獲得の多い順。<br>獲得＝取ったセット数、被＝取られたセット数、得失＝その差。対戦表は ○勝ち ×負け △引き分け（左の国から見た結果）。</p></div>';
+function viewLeague(C){var k=dv;var h='<div class="card"><h2>予選プール 順位表</h2>'+divSeg('dv',k)+'<p class="note">勝ち'+WIN+'点・引き分け'+DRAW+'点・負け0点。同じ勝点のときは 並んだチーム同士の対戦成績 → 得失セット差 → 獲得の多い順。<br>獲得＝取ったセット数、被＝取られたセット数、得失＝その差。対戦表は ○勝ち ×負け △引き分け（左の国から見た結果）。</p></div>';
   Object.keys(C.pool[k]).sort().forEach(function(p){h+=poolCard(C,k,p)});
   h+=seedCard(C,k);return h}
 function seedCard(C,k){var ok=C.seedOK[k],list=ok?Object.keys(C.seed[k]).sort(function(a,b){return a-b}).map(function(s){return [s,C.seed[k][s]]}):C.prov[k].map(function(n,i){return [i+1,n]});
-  return '<div class="card"><h2>決勝トーナメントのシード順位 <small>'+(C.off&&C.off[k]?'公式':ok?'確定':'暫定')+'</small></h2><p class="note">各プールの同じ順位どうしを「1試合あたりの勝点 → 得失点差 → 得点」で比べた総合順位です。1〜16位がメダルを争う決勝トーナメント、17位以下は順位決定戦に進みます。'+(ok?'':'予選がすべて終わると確定します。')+'</p><ol class="seeds">'+list.map(function(x){return '<li class="'+(x[0]<=16?'top':'')+(x[1]===pick?' me':'')+'"><b>'+x[0]+'</b>'+tn(x[1])+'</li>'}).join('')+'</ol></div>'}
+  return '<div class="card"><h2>決勝トーナメントのシード順位 <small>'+(C.off&&C.off[k]?'公式':ok?'確定':'暫定')+'</small></h2><p class="note">各プールの同じ順位どうしを比べた総合順位です（大会公式と同じ決め方）。6チームのプールは最下位チームとの試合を除いて、全チームを同じ試合数でそろえ、勝点 → 得失セット差 → 獲得セットの順で並べます。1〜16位がメダルを争う決勝トーナメント、17位以下は順位決定戦に進みます。'+(ok?'':'予選がすべて終わると確定します。')+'</p><ol class="seeds">'+list.map(function(x){return '<li class="'+(x[0]<=16?'top':'')+(x[1]===pick?' me':'')+'"><b>'+x[0]+'</b>'+tn(x[1])+'</li>'}).join('')+'</ol></div>'}
 
 /* ---------- トーナメント ---------- */
 function bm(C,id){var m=MID[id];if(!m)return '';var v=sc(m.id),w=winH(v),h=C.team(m,'h'),a=C.team(m,'a');
