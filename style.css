@@ -422,3 +422,4 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
 
 :root[data-theme="light"] .bk .pwt{fill:#fff}
 .bk .sd{fill:var(--sub);font-weight:600}
+.ediv-h{margin:18px 4px 8px;font-size:17px;border-left:4px solid var(--gold,#d4a73a);padding-left:8px}.ediv-h small{font-size:12px;opacity:.7;margin-left:6px}
