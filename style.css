@@ -423,3 +423,8 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
 :root[data-theme="light"] .bk .pwt{fill:#fff}
 .bk .sd{fill:var(--sub);font-weight:600}
 .ediv-h{margin:18px 4px 8px;font-size:17px;border-left:4px solid var(--gold,#d4a73a);padding-left:8px}.ediv-h small{font-size:12px;opacity:.7;margin-left:6px}
+.bdg{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:#E0263F;color:#fff;font-style:normal;font-size:11px;line-height:17px;font-weight:800;vertical-align:1px}
+.bdg.ok{background:#2E9E5B}
+.seg button .bdg{justify-self:center}
+.emode button{font-size:15px;padding:9px}
+.seg.eday{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;overflow:visible}.seg.eday button{min-width:0;padding:6px 2px;font-size:13px}

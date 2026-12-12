@@ -23,7 +23,7 @@ function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);if(v===nu
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
 try{cred=JSON.parse(ls(P+'-cred')||'null')}catch(e){cred=null}
 var tab=ss(P+'-tab')||'top',dv=ls(P+'-dv')||'CM',sday=ss(P+'-day')||'',sdv=ls(P+'-sdv')||'',scourt=ss(P+'-sc')||'',pick=ls(P+'-team');if(pick===null)pick='Japan';
-var eday=ss(P+'-eday')||'',ediv=ss(P+'-ediv')||'',drafts={};
+var eday=ss(P+'-eday')||'',ediv=ss(P+'-ediv')||'',emode=ss(P+'-emode')||'todo',drafts={};
 if(pick&&!TEAMS[pick])pick='';
 function isAdmin(){return !!cred}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -248,16 +248,27 @@ function viewLogin(){return '<div class="card narrow"><h2>管理者ログイン<
 function hideCard(){return '<div class="card hidecard"><h2>一般の方への表示</h2><p class="note">結果に間違いがあったときなど、一時的に「ただいま集計中」の画面にできます。</p><div class="hc">'+(state.hide?'<b class="off">停止中</b><button type="button" class="btn primary" data-hide="0">表示を再開する</button>':'<b class="on">表示中</b><button type="button" class="btn" data-hide="1">表示を止める</button>')+'</div></div>'}
 function cellVal(m,s){var d=drafts[m.id];if(d&&d[s]!=null)return d[s];var v=sc(m.id);if(!v)return '';if(s==='w')return v.w||'';return String(v[s])}
 function rowState(m){var d=drafts[m.id];if(d&&Object.keys(d).length&&(cellVal(m,'a')!==(sc(m.id)?String(sc(m.id).a):'')||cellVal(m,'b')!==(sc(m.id)?String(sc(m.id).b):'')||(d.w!=null&&d.w!==((sc(m.id)||{}).w||''))))return 'dirty';return sc(m.id)?'saved':'empty'}
-function viewEntry(C){var day=eday||curDay();var list=MS.filter(function(m){return m.d===day&&(!ediv||m.dv===ediv)});
-  var done=list.filter(function(m){return sc(m.id)}).length;
-  var h='<div class="card"><h2>結果の入力</h2>'+seg('eday',day,DAYS.map(function(d){return [d[0],d[1]+'<small>'+d[2]+'</small>']}))+
-   '<div class="seg" role="tablist"><button type="button" data-seg="ediv" data-v=""'+(ediv?'':' aria-pressed="true"')+'>全部門</button></div>'+divSeg('ediv',ediv)+
-   '<p class="note">'+DAYLB[day]+'：'+done+'/'+list.length+'試合 入力済み。左の国（ホーム）→右の国（アウェイ）の順に数字を入れて Enter で保存。決勝トーナメントで同点のときは、勝った国を選んでください。</p></div>';
+function started(m){var n=nowBkk(),td=today();if(!td)return curDay()==='12'||m.d<curDay();if(m.d<td)return true;if(m.d>td)return false;return m.t<=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
+function todo(C,m){return !sc(m.id)&&started(m)&&!!C.team(m,'h')&&!!C.team(m,'a')}
+function viewEntry(C){var T=emode==='todo';
+  var cnt={};MS.forEach(function(m){if(T?todo(C,m):true){cnt[m.d]=(cnt[m.d]||0)+1;cnt[m.d+m.dv]=(cnt[m.d+m.dv]||0)+1}});
+  var day=eday||curDay();
+  var list=MS.filter(function(m){return m.d===day&&(!ediv||m.dv===ediv)&&(T?todo(C,m):true)});
+  var wait=T?MS.filter(function(m){return m.d===day&&(!ediv||m.dv===ediv)&&!sc(m.id)&&started(m)&&!(C.team(m,'h')&&C.team(m,'a'))}).length:0;
+  var all=MS.filter(function(m){return m.d===day&&(!ediv||m.dv===ediv)}),done=all.filter(function(m){return sc(m.id)}).length;
+  function b(n){return T?(n?'<em class="bdg">'+n+'</em>':'<em class="bdg ok">✓</em>'):''}
+  var h='<div class="card"><h2>結果の入力</h2>'+
+   '<div class="seg emode" role="tablist"><button type="button" data-seg="emode" data-v="todo"'+(T?' aria-pressed="true"':'')+'>未入力だけ</button><button type="button" data-seg="emode" data-v="all"'+(T?'':' aria-pressed="true"')+'>すべての試合</button></div>'+
+   '<div class="seg eday" role="tablist">'+DAYS.map(function(d){return '<button type="button" data-seg="eday" data-v="'+d[0]+'"'+(day===d[0]?' aria-pressed="true"':'')+'>'+d[1]+b(cnt[d[0]]||0)+'<small>'+d[2]+'</small></button>'}).join('')+'</div>'+
+   '<div class="seg" role="tablist"><button type="button" data-seg="ediv" data-v=""'+(ediv?'':' aria-pressed="true"')+'>全部門'+b(cnt[day]||0)+'</button></div>'+
+   '<div class="dvsel">'+['C','F'].map(function(g){return '<div class="dvg"><span>'+(g==='C'?'クロス':'フォーム')+'</span>'+DIV.filter(function(d){return d[3]===g}).map(function(d){return '<button type="button" data-seg="ediv" data-v="'+d[0]+'"'+(ediv===d[0]?' aria-pressed="true"':'')+'>'+d[1].split(' ')[1]+b(cnt[day+d[0]]||0)+'</button>'}).join('')+'</div>'}).join('')+'</div>'+
+   '<p class="note">'+(T?'<b>未入力だけ表示中</b>：始まっている試合のうち、まだ結果が入っていない試合です。保存するとこの一覧から消えます。赤い数字＝未入力の数。<br>':'')+DAYLB[day]+'：'+done+'/'+all.length+'試合 入力済み。左の国（ホーム）→右の国（アウェイ）の順に数字を入れて Enter で保存。決勝トーナメントで同点のときは、勝った国を選んでください。'+(wait?'<br>※ほかに '+wait+' 試合は、前の試合の結果が入ると入力できるようになります。':'')+'</p></div>';
+  if(!list.length)return h+'<div class="card"><p class="empty">'+(T?'この日・部門の未入力はありません 🎉':'この条件の試合はありません。')+'</p></div>';
   DIV.forEach(function(d){var ml=list.filter(function(m){return m.dv===d[0]});if(!ml.length)return;
-    var dn=ml.filter(function(m){return sc(m.id)}).length;
-    h+='<h2 class="ediv-h">'+d[1]+' <small>'+dn+'/'+ml.length+'試合 入力済み</small></h2>';
+    var tot=all.filter(function(m){return m.dv===d[0]}),dn=tot.filter(function(m){return sc(m.id)}).length;
+    h+='<h2 class="ediv-h">'+d[1]+' <small>'+(T?'未入力 '+ml.length+'試合・':'')+dn+'/'+tot.length+'試合 入力済み</small></h2>';
     var g={};ml.forEach(function(m){(g[m.t]=g[m.t]||[]).push(m)});
-    Object.keys(g).sort().forEach(function(t){h+='<section class="card es"><h3 class="slt"><b>'+t+'</b><small>'+g[t].filter(function(m){return sc(m.id)}).length+'/'+g[t].length+'</small></h3><div class="et">'+g[t].sort(function(a,b){return a.c-b.c}).map(function(m){return eRow(C,m)}).join('')+'</div></section>'})});
+    Object.keys(g).sort().forEach(function(t){h+='<section class="card es"><h3 class="slt"><b>'+t+'</b><small>'+g[t].length+'試合</small></h3><div class="et">'+g[t].sort(function(a,b){return a.c-b.c}).map(function(m){return eRow(C,m)}).join('')+'</div></section>'})});
   return h}
 function eRow(C,m){var hh=C.team(m,'h'),aa=C.team(m,'a'),ok=!!(hh&&aa),st=rowState(m),k=m.id,tie=!m.pool&&cellVal(m,'a')!==''&&cellVal(m,'a')===cellVal(m,'b'),wv=cellVal(m,'w');
   function inp(s,n){return '<input class="num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" id="in-'+k+'-'+s+'" data-k="'+k+'" data-s="'+s+'" value="'+cellVal(m,s)+'"'+(ok?'':' disabled')+' aria-label="'+esc(n?jn(n):'')+'の得点">'}
@@ -320,11 +331,11 @@ function subscribe(){try{sb.channel(P+'-live').on('postgres_changes',{event:'*',
 function rpc(fn,a){var o={p_id:cred&&cred.id,p_pw:cred&&cred.pw};for(var k in a)o[k]=a[k];return sb.rpc(fn,o)}
 var busy=false;function once(p){busy=true;return p.then(function(){busy=false},function(){busy=false})}
 function werr(e){console.error(e);toast('保存できませんでした。電波を確認してもう一度押してください')}
-function saveRow(k,goNext){if(busy)return;var m=MID[k],C=compute(),hh=C.team(m,'h'),aa=C.team(m,'a');if(!hh||!aa)return;
+function saveRow(k,goNext){if(busy)return;var m=MID[k],C=compute(),hh=C.team(m,'h'),aa=C.team(m,'a');if(!hh||!aa)return;var nk=null,rs=erows(),fi=-1;rs.forEach(function(r,j){if(r.getAttribute('data-row')===k)fi=j});if(fi>=0&&rs[fi+1])nk=rs[fi+1].getAttribute('data-row');
   var as=cellVal(m,'a'),bs=cellVal(m,'b');if(!/^\d{1,2}$/.test(as)||!/^\d{1,2}$/.test(bs)){toast('数字を2つとも入れてください');return}
   var a=+as,b=+bs,w=null;if(!m.pool&&a===b){w=cellVal(m,'w');if(w!=='a'&&w!=='b'){toast('同点です。勝った国を選んでください');var ew=document.getElementById('ew-'+k);if(ew)ew.classList.add('on','flash');return}}
   once(rpc(P+'_save_result',{p_key:k,p_a:a,p_b:b,p_w:w}).then(function(r){if(r.error)throw r.error;state.scores[k]={a:a,b:b,w:w,t:new Date().toISOString()};delete drafts[k];render();
-    toast('保存しました：'+jn(hh)+' '+a+' - '+b+' '+jn(aa));if(goNext)focusNext(k)}).catch(werr))}
+    toast('保存しました：'+jn(hh)+' '+a+' - '+b+' '+jn(aa));if(goNext){var el=nk&&document.querySelector('.er[data-row="'+nk+'"] input.num:not([disabled])');if(el&&!document.querySelector('.er[data-row="'+k+'"]')){el.focus();el.select();var r=el.getBoundingClientRect();if(r.top<140||r.bottom>window.innerHeight-120)el.scrollIntoView({block:'center'})}else focusNext(k)}}).catch(werr))}
 function erows(){return [].slice.call(document.querySelectorAll('.er'))}
 function focusNext(k){var rows=erows(),i=-1;rows.forEach(function(r,j){if(r.getAttribute('data-row')===k)i=j});for(var j=i+1;j<rows.length;j++){var inp=rows[j].querySelector('input.num:not([disabled])');if(inp){inp.focus();inp.select();var r=inp.getBoundingClientRect();if(r.top<140||r.bottom>window.innerHeight-120)inp.scrollIntoView({block:'center'});return}}}
 function markRow(k){var el=document.querySelector('.er[data-row="'+k+'"]'),m=MID[k];if(!el)return;var st=rowState(m);el.classList.remove('saved','dirty','empty');el.classList.add(st);var b=el.querySelector('.sv');if(b)b.textContent=st==='saved'?'保存済み':'保存';
@@ -335,7 +346,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('[data-th]');if(t){var v=t.getAttribute('data-th');document.documentElement.setAttribute('data-theme',v);ls(P+'-theme',v);render();return}
   t=e.target.closest('[data-tab]');if(t){tab=t.getAttribute('data-tab');ss(P+'-tab',tab==='login'?'top':tab);render();window.scrollTo(0,0);return}
   t=e.target.closest('[data-seg]');if(t){var k=t.getAttribute('data-seg'),v2=t.getAttribute('data-v');
-    if(k==='dv'){dv=v2;ls(P+'-dv',v2)}else if(k==='day'){sday=v2;ss(P+'-day',v2)}else if(k==='eday'){eday=v2;ss(P+'-eday',v2)}else if(k==='ediv'){ediv=v2;ss(P+'-ediv',v2)}render();return}
+    if(k==='dv'){dv=v2;ls(P+'-dv',v2)}else if(k==='day'){sday=v2;ss(P+'-day',v2)}else if(k==='eday'){eday=v2;ss(P+'-eday',v2)}else if(k==='ediv'){ediv=v2;ss(P+'-ediv',v2)}else if(k==='emode'){emode=v2;ss(P+'-emode',v2)}render();return}
   t=e.target.closest('[data-tsub]');if(t){ss(P+'-tsub',t.getAttribute('data-tsub'));render();return}
   if(e.target.closest('#logout')){cred=null;ls(P+'-cred',null);tab='top';render();toast('ログアウトしました');return}
   if(e.target.closest('[data-share]')){openShare();return}
