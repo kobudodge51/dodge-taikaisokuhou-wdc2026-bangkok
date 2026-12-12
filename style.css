@@ -428,3 +428,12 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
 .seg button .bdg{justify-self:center}
 .emode button{font-size:15px;padding:9px}
 .seg.eday{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;overflow:visible}.seg.eday button{min-width:0;padding:6px 2px;font-size:13px}
+.final.fr{grid-template-columns:1fr!important;gap:5px}
+.final.fr li{font-size:14px!important}
+.final.fr li{padding:8px 10px;gap:10px}
+.final.fr li>b.fr-rk{width:52px;font-family:inherit;font-size:14px;font-weight:900;text-align:left;color:var(--sub)}
+.final.fr li.m1>b.fr-rk{color:#E8B54A}.final.fr li.m2>b.fr-rk{color:#C8CDD7}.final.fr li.m3>b.fr-rk{color:#CD7F32}
+.fr-tm{flex:1 1 auto;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-in{flex:0 0 auto;display:grid;justify-items:end;line-height:1.25;font-size:12px;color:var(--sub);text-align:right}
+.fr-in i{font-style:normal;opacity:.5;margin:0 3px}
+.fr-ct{font-weight:700;color:var(--tx);font-size:11.5px}

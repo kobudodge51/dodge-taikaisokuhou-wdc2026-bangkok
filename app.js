@@ -236,8 +236,13 @@ function viewTour(C){var k=dv,X=k+'-',sub=ss(P+'-tsub')||'medal';
   else h+=finalCard(C,k);
   return h+'<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gch" x1="0" x2="1"><stop offset="0" stop-color="#C8173F"/><stop offset="1" stop-color="#E8B54A"/></linearGradient></defs></svg>'}
 function grpTable(G){return '<table class="st sm"><thead><tr><th>順</th><th class="l">国</th><th>勝</th><th>分</th><th>負</th><th>得失</th></tr></thead><tbody>'+G.rows.map(function(r,i){return '<tr class="'+(r.n===pick?'me':'')+'"><td class="rk">'+(G.complete?(+G.band.split('–')[0]+i):'-')+'</td><td class="l">'+tn(r.n)+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td>'+(r.df>0?'+':'')+r.df+'</td></tr>'}).join('')+'</tbody></table>'}
-function finalCard(C,k){var p=C.place[k]||{},n=NTEAM[k],rows='';for(var i=1;i<=n;i++)rows+='<li class="'+(i<=3?'m'+i:'')+(p[i]&&p[i]===pick?' me':'')+'"><b>'+i+'</b>'+(p[i]?tn(p[i]):'<span class="ph">未確定</span>')+'</li>';
-  return '<div class="card"><h2>最終順位 <small>'+DN[k]+'・'+n+'チーム</small></h2><ol class="final">'+rows+'</ol></div>'}
+var CONT=(function(){var o={},g={'アジア':['Brunei','Chinese Taipei','Hong Kong, China','India','Japan','Malaysia','Nepal','Pakistan','Saudi Arabia','Singapore'],'ヨーロッパ':['Austria','Belgium','Czechia','England','France','Germany','Hungary','Ireland','Italy','Luxembourg','Netherlands','Northern Ireland','Poland','Portugal','Scotland','Spain','Sweden','Switzerland','Wales'],'アフリカ':['Burkina Faso',"Côte d'Ivoire",'Egypt','South Africa'],'北中米':['Canada','Mexico','Puerto Rico','United States'],'南米':['Argentina','Colombia','Venezuela'],'オセアニア':['Australia','New Zealand']};for(var c in g)g[c].forEach(function(n){o[n]=c});return o})();
+function finalCard(C,k){var p=C.place[k]||{},n=NTEAM[k],rows='',pr={},sd={};
+  for(var q in C.pool[k])C.pool[k][q].rows.forEach(function(x){pr[x.n]=x});for(var s in C.seed[k])sd[C.seed[k][s]]=s;
+  for(var i=1;i<=n;i++){var t=p[i],x=t&&pr[t],lb=i===1?'優勝':i===2?'準優勝':i+'位';
+    rows+='<li class="'+(i<=3?'m'+i:'')+(t&&t===pick?' me':'')+'"><b class="fr-rk">'+lb+'</b><span class="fr-tm">'+(t?tn(t):'<span class="ph">未確定</span>')+'</span>'+
+     (t?'<span class="fr-in"><span>'+(x?'グループ'+x.pool+' '+x.rank+'位':'')+(sd[t]?'<i>｜</i>予選'+sd[t]+'位':'')+'</span><span class="fr-ct">'+(CONT[t]||'')+'</span></span>':'')+'</li>'}
+  return '<div class="card"><h2>最終順位 <small>'+DN[k]+'・'+n+'チーム</small></h2><p class="note">グループ＝予選リーグの組と順位。予選○位＝予選の成績で決まった全体順位（決勝トーナメントのシード）。</p><ol class="final fr">'+rows+'</ol></div>'}
 
 /* ---------- 会場 ---------- */
 function viewVenue(C){var day=sday||curDay();return '<div class="card"><h2>会場・コート配置</h2><p class="note">Union Hall（バンコク）。Hall 1 にコート1・2・13、Hall 2 にコート3〜12があります。コート1・2はクロス／フォーム兼用、3〜7はフォーム、8〜13はクロスです。</p><img class="vmap" src="img/court-map.jpg" alt="Hall 1・Hall 2 のコート配置図" width="1125" height="516"></div>'+
