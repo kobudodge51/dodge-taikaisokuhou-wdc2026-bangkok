@@ -125,8 +125,10 @@ function myCard(C){if(!pick)return '';var ms=MS.filter(function(m){return C.team
    '<button type="button" class="btn ghost" data-tab="sched">すべての試合を見る →</button></div>'}
 function recent(C){var a=MS.filter(function(m){return sc(m.id)}).sort(function(x,y){var tx=state.scores[x.id].t||'',ty=state.scores[y.id].t||'';return tx<ty?1:tx>ty?-1:0}).slice(0,8);
   if(!a.length)return '';return '<div class="card"><h2>最新の結果</h2><div class="ml">'+a.map(function(m){return card(C,m,{time:1})}).join('')+'</div></div>'}
-function medals(C){var h='';DIV.forEach(function(d){var p=C.place[d[0]]||{};if(!p[1]&&!p[2]&&!p[3])return;h+='<div class="md-r"><span class="dvb '+d[0]+'">'+d[1]+'</span>'+[1,2,3].map(function(i){return p[i]?'<span class="mdl m'+i+'"><i>'+['🥇','🥈','🥉'][i-1]+'</i>'+fl(p[i])+esc(jn(p[i]))+'</span>':''}).join('')+'</div>'});
-  return h?'<div class="card medals"><h2>メダル獲得国</h2>'+h+'</div>':''}
+function medals(C){var h='',n=0;DIV.forEach(function(d){var p=C.place[d[0]]||{};if(!p[1]&&!p[2]&&!p[3])return;n++;
+  function md(i,lb){var t=p[i];return '<div class="mdc m'+i+'"><span class="mdm">'+i+'</span><span class="mdt">'+(i===1?'<small>'+lb+'</small><b>'+(t?fl(t)+'<em>'+esc(jn(t))+'</em>':'<em class="ph">未確定</em>')+'</b>':'<small>'+(t?fl(t):'')+lb+'</small><b>'+(t?'<em>'+esc(jn(t))+'</em>':'<em class="ph">未確定</em>')+'</b>')+'</span></div>'}
+  h+='<section class="mdb '+d[3]+'"><header><span class="mdk">'+(d[3]==='C'?'CLOTH':'FOAM')+'</span><b>'+d[1]+'</b></header>'+md(1,'優勝')+'<div class="mds">'+md(2,'準優勝')+md(3,'3位')+'</div></section>'});
+  return h?'<div class="card medals"><h2>メダル獲得国 <small>'+n+'部門</small></h2><div class="mdg">'+h+'</div></div>':''}
 function viewTop(C){var day=curDay();return hero()+medals(C)+myCard(C)+'<div class="card"><h2>各コートの次の試合 <small>'+DAYLB[day]+'</small></h2><p class="note">会場のコート配置どおりに並べています。Hall 1：コート1・2・13／Hall 2：コート3〜12</p>'+courtMap(C,day)+'</div>'+recent(C)+infoCard()}
 function infoCard(){return '<div class="card"><dl class="info"><dt>大会</dt><dd>第11回 世界ドッジボール選手権（WDBF World Dodgeball Championship 2026）</dd><dt>日程</dt><dd>2026年12月7日（月）〜12日（土）<br>予選プール：12/7〜12/9　決勝トーナメント：12/10〜12/12</dd><dt>会場</dt><dd>Union Hall（Union Mall内）タイ・バンコク</dd><dt>部門</dt><dd>クロス（布製ボール5個）／フォーム（スポンジ製ボール6個）<br>それぞれ 男子・女子・ミックス</dd><dt>主催</dt><dd>World Dodgeball Federation（WDBF）</dd><dt>時刻</dt><dd>すべて現地時間（タイ時間・日本との時差 −2時間）</dd></dl><button type="button" class="btn share-big" data-share>'+ICON.share+' このページをシェアする</button></div>'}
 
