@@ -516,4 +516,5 @@ table.mx td i{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;font-size:15
 :root[data-theme="light"] .rkl li details{background:#fff;border-color:rgba(0,0,0,.08)}
 :root[data-theme="light"] .rkb{background:rgba(0,0,0,.05)}
 :root[data-theme="light"] .rkn{background:rgba(0,0,0,.07)}
-@media (max-width:420px){.rkt small{display:none}.rkl summary{gap:8px;padding:9px 10px}.rkp{min-width:56px;font-size:18px}}
+@media (max-width:420px){.rkt small{font-size:9.5px}.rkl summary{gap:8px;padding:9px 10px}.rkp{min-width:56px;font-size:18px}}
+.rkt em{flex:0 0 auto;max-width:62%}.rkt small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
