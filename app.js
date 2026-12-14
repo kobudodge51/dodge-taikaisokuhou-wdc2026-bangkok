@@ -288,7 +288,7 @@ function viewHidden(){return '<div class="card hidden-v"><div class="hv-i">⏳</
 
 /* ---------- アイコン ---------- */
 function sv(p){return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'}
-var ICON={top:sv('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),sched:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),league:sv('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>'),tour:sv('<path d="M4 4h5v4H4zM4 16h5v4H4zM9 6h3v12H9M12 12h4M16 10h4v4h-4z"/>'),venue:sv('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 12h18"/><circle cx="12" cy="12" r="2.5"/>'),entry:sv('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),share:sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),sun:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),moon:sv('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')};
+var ICON={rank:sv('<path d="M4 21V12h4v9M10 21V5h4v16M16 21v-6h4v6M2 21h20"/>'),top:sv('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),sched:sv('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>'),league:sv('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/>'),tour:sv('<path d="M4 4h5v4H4zM4 16h5v4H4zM9 6h3v12H9M12 12h4M16 10h4v4h-4z"/>'),venue:sv('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14M3 12h18"/><circle cx="12" cy="12" r="2.5"/>'),entry:sv('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),share:sv('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'),sun:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),moon:sv('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>')};
 
 /* ---------- シェア ---------- */
 var TITLE='世界ドッジボール選手権 BANGKOK 2026 速報',SHARE_TXT='世界ドッジボール選手権（WDC 2026 バンコク・12/7〜12/12）の試合結果・順位・トーナメントの速報ページです';
@@ -304,12 +304,40 @@ function copyUrl(){var u=pageUrl();function ok(){toast('リンクをコピーし
 /* ---------- 描画 ---------- */
 var toastT=null;
 function toast(t){var el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){el.hidden=true},2600)}
+/* ---------- 国別ポイントランキング（非公式・独自設計） ---------- */
+var rkg=ss(P+'-rk')||'C';
+function placePts(p,N){if(!p)return 0;var T={1:100,2:80,3:65,4:55,5:45,6:42,7:39,8:36};if(T[p])return T[p];if(p<=16)return 30-(p-9);var lo=Math.max(N,18);return Math.round((20-18*(p-17)/Math.max(1,lo-17))*10)/10}
+function rankData(C,g){var R={};
+  DIV.filter(function(d){return d[3]===g}).forEach(function(d){var k=d[0],N=NTEAM[k],pl={},P=C.place[k]||{};for(var i in P)if(P[i])pl[P[i]]=+i;
+    for(var q in C.pool[k])C.pool[k][q].rows.forEach(function(x){var t=x.n,gp=x.p||0;
+      var wr=gp?(x.w+0.5*x.d)/gp:0,sdg=gp?(x.sf-x.sa)/gp:0,sdc=Math.max(-5,Math.min(5,sdg));
+      var a=placePts(pl[t],N),b=Math.round(wr*20*10)/10,c=Math.round(sdc*2*10)/10,tot=Math.round((a+b+c)*10)/10;
+      var o=R[t]=R[t]||{t:t,tot:0,md:[0,0,0],by:{}};o.by[k]={pl:pl[t]||0,N:N,a:a,b:b,c:c,tot:tot,w:x.w,d:x.d,l:x.l,gp:gp,sd:x.sf-x.sa};o.tot=Math.round((o.tot+tot)*10)/10;if(pl[t]&&pl[t]<=3)o.md[pl[t]-1]++})});
+  var L=Object.keys(R).map(function(t){return R[t]});L.sort(function(a,b){return b.tot-a.tot||b.md[0]-a.md[0]||b.md[1]-a.md[1]||b.md[2]-a.md[2]||jn(a.t).localeCompare(jn(b.t),'ja')});
+  var r=0,prev=null;L.forEach(function(o,i){if(prev===null||o.tot!==prev)r=i+1;o.rk=r;prev=o.tot});return L}
+function viewRank(C){var g=rkg,L=rankData(C,g),ds=DIV.filter(function(d){return d[3]===g});
+  var h='<div class="card rkhead"><h2>国別ランキング <small>非公式</small></h2>'+
+   '<div class="seg rkseg" role="tablist"><button type="button" data-seg="rkg" data-v="C"'+(g==='C'?' aria-pressed="true"':'')+'>クロス</button><button type="button" data-seg="rkg" data-v="F"'+(g==='F'?' aria-pressed="true"':'')+'>フォーム</button></div>'+
+   '<p class="note">男子・女子・ミックスの3部門のポイントを合計した、'+(g==='C'?'クロス':'フォーム')+'の国別ランキングです（'+L.length+'か国）。各国をタップすると部門ごとの内訳が見られます。</p></div>';
+  h+='<div class="card rk"><ol class="rkl">'+L.map(function(o){
+    var md=(o.md[0]?'<i class="mc g">'+o.md[0]+'</i>':'')+(o.md[1]?'<i class="mc s">'+o.md[1]+'</i>':'')+(o.md[2]?'<i class="mc b">'+o.md[2]+'</i>':'');
+    var br=ds.map(function(d){var b=o.by[d[0]];return '<div class="rkb'+(b?'':' no')+'"><span class="rkdn">'+d[1].split(' ')[1]+'</span>'+(b?'<b>'+b.tot.toFixed(1)+'<small>pt</small></b><span class="rkdt">'+(b.pl?b.pl+'位/'+b.N:'順位未確定')+'｜予選 '+b.w+'勝'+b.l+'敗'+(b.d?b.d+'分':'')+'・得失'+(b.sd>0?'+':'')+b.sd+'</span><span class="rkpx">順位 '+b.a+' ＋ 勝率 '+b.b+' ＋ 得失 '+(b.c>=0?'+':'')+b.c+'</span>':'<b class="ph">不参加</b>')+'</div>'}).join('');
+    return '<li class="'+(o.rk<=3?'t'+o.rk:'')+(o.t===pick?' me':'')+'"><details><summary><span class="rkn">'+o.rk+'</span><span class="rkt">'+fl(o.t)+'<em>'+esc(jn(o.t))+'</em>'+(CONT[o.t]?'<small>'+CONT[o.t]+'</small>':'')+'</span><span class="rkm">'+md+'</span><span class="rkp">'+o.tot.toFixed(1)+'<small>pt</small></span></summary><div class="rkbs">'+br+'</div></details></li>'}).join('')+'</ol></div>';
+  h+='<div class="card rknote"><h2>ポイントの決め方</h2>'+
+   '<p class="warn">⚠️ このランキングは<b>非公式</b>です。WDBF（世界ドッジボール連盟）の公式ランキングではなく、この速報ページが<b>独自に設計したポイント</b>で計算しています。参考としてお楽しみください。</p>'+
+   '<dl class="rkdl"><dt>① 最終順位ポイント（最大100）</dt><dd>大会の目的は上位を目指すことなので、一番大きな比重にしています。<br>優勝100／準優勝80／3位65／4位55／5位45・6位42・7位39・8位36／9〜16位 30→23（1つ下がるごとに−1）／17位以下 20→2（最下位が2になるように、部門のチーム数に合わせて均等に配分）</dd>'+
+   '<dt>② 予選の勝率ポイント（最大20）</dt><dd>(勝ち＋引き分け×0.5) ÷ 試合数 × 20。<b>勝ち数ではなく勝率</b>を使うので、5チームのプール（4試合）と6チームのプール（5試合）で試合数が違っても不公平になりません。</dd>'+
+   '<dt>③ 予選の得失点ポイント（−10〜＋10）</dt><dd>1試合あたりの得失点（セット差 ÷ 試合数）× 2。こちらも<b>1試合平均</b>なので試合数の差の影響を受けません。大差の試合1つで極端に動かないよう、±5点（＝±10pt）で頭打ちにしています。</dd>'+
+   '<dt>合計</dt><dd>部門ごとに ①＋②＋③（最大130pt）を出し、男子・女子・ミックスの3部門を足したものが国のポイントです（最大390pt）。出場していない部門は0ptなので、<b>3部門すべてに出場して結果を残した国</b>が上位に来やすい設計です。同点のときは金→銀→銅メダルの数の順。</dd></dl>'+
+   '<p class="note">※予選の数字は予選プール（決勝トーナメント前）の試合だけで計算しています。結果が入っていない試合がある場合、その分は反映されていません。</p></div>';
+  return h}
+
 function render(){var C;try{C=compute()}catch(e){console.error(e);return}
   if(tab==='entry'&&!isAdmin())tab='login';
   var th=document.documentElement.getAttribute('data-theme');
-  var HID=state.hide&&!isAdmin()&&['top','sched','league','tour','venue'].indexOf(tab)>=0;
-  var body=HID?viewHidden():tab==='sched'?viewSched(C):tab==='league'?viewLeague(C):tab==='tour'?viewTour(C):tab==='venue'?viewVenue(C):tab==='entry'?hideCard()+viewEntry(C)+seedEdit(C):tab==='login'?viewLogin():viewTop(C);
-  var tabs=[['top','速報',ICON.top],['sched','試合',ICON.sched],['league','予選',ICON.league],['tour','決勝',ICON.tour],['venue','会場',ICON.venue]];
+  var HID=state.hide&&!isAdmin()&&['top','sched','league','tour','venue','rank'].indexOf(tab)>=0;
+  var body=HID?viewHidden():tab==='sched'?viewSched(C):tab==='league'?viewLeague(C):tab==='tour'?viewTour(C):tab==='venue'?viewVenue(C):tab==='rank'?viewRank(C):tab==='entry'?hideCard()+viewEntry(C)+seedEdit(C):tab==='login'?viewLogin():viewTop(C);
+  var tabs=[['top','速報',ICON.top],['sched','試合',ICON.sched],['league','予選',ICON.league],['tour','決勝',ICON.tour],['rank','ランク',ICON.rank],['venue','会場',ICON.venue]];
   if(isAdmin())tabs.push(['entry','入力',ICON.entry]);
   var y=window.scrollY,ae=document.activeElement,aid=ae&&ae.id&&/^in-/.test(ae.id)?ae.id:null;
   document.body.classList.toggle('wide',tab==='sched'||tab==='entry'||tab==='tour');
@@ -353,7 +381,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest('[data-th]');if(t){var v=t.getAttribute('data-th');document.documentElement.setAttribute('data-theme',v);ls(P+'-theme',v);render();return}
   t=e.target.closest('[data-tab]');if(t){tab=t.getAttribute('data-tab');ss(P+'-tab',tab==='login'?'top':tab);render();window.scrollTo(0,0);return}
   t=e.target.closest('[data-seg]');if(t){var k=t.getAttribute('data-seg'),v2=t.getAttribute('data-v');
-    if(k==='dv'){dv=v2;ls(P+'-dv',v2)}else if(k==='day'){sday=v2;ss(P+'-day',v2)}else if(k==='eday'){eday=v2;ss(P+'-eday',v2)}else if(k==='ediv'){ediv=v2;ss(P+'-ediv',v2)}else if(k==='emode'){emode=v2;ss(P+'-emode',v2)}render();return}
+    if(k==='dv'){dv=v2;ls(P+'-dv',v2)}else if(k==='day'){sday=v2;ss(P+'-day',v2)}else if(k==='eday'){eday=v2;ss(P+'-eday',v2)}else if(k==='ediv'){ediv=v2;ss(P+'-ediv',v2)}else if(k==='emode'){emode=v2;ss(P+'-emode',v2)}else if(k==='rkg'){rkg=v2;ss(P+'-rk',v2)}render();return}
   t=e.target.closest('[data-tsub]');if(t){ss(P+'-tsub',t.getAttribute('data-tsub'));render();return}
   if(e.target.closest('#logout')){cred=null;ls(P+'-cred',null);tab='top';render();toast('ログアウトしました');return}
   if(e.target.closest('[data-share]')){openShare();return}
